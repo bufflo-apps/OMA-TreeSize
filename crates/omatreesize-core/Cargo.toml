@@ -1,0 +1,8 @@
+[package]
+name = "omatreesize-core"
+version = "0.3.0"
+edition = "2021"
+description = "OMA-TreeSize core logic (folder size tree scan, largest files, trash, byte formatting)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

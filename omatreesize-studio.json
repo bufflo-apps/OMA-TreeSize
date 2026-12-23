@@ -1,0 +1,50 @@
+{
+  "apps": [
+    {
+      "alarm_seen_version": "",
+      "design": "BuffloExplorer v29 TreeSize only, split out (FTP/SSH/Dock/backup/BuildTest/bookmarks excluded). Background scan with progress status panel (files/folders/bytes/current folder, indeterminate bar, no fake percent), cancel, top-level partial results, previous-result cache shown until manual Rescan, no auto scan (CLI/drop only prefills). Left folder tree + right files/folders, size sort (also size-asc/name/file-count), % of total + bars, filter. Largest files tab (capped list, min-size choice). Open/open containing folder/copy path/scan subfolder, right-click menu, double-click opens files. Delete = Move to Trash after preview+confirm, never permanent, scan root/home refused. Memory caps: depth 8, children/folder 200, largest 200, node budget 250k; sizes exact where tree cut, truncated/errors reported, symlinks not followed. Pastel caramel tree-and-size-bars icon (no face-like elements), Cafe Caramel default, 10 themes, English default/Korean saved, name in title bar only, File/Edit/Tools/Help menu, footer omatreesize-v3 · v0.3.0. Xubuntu 24.04 KDE X11.",
+      "features": [
+        "Folder pick: kdialog/zenity browse, typed path, quick-pick places/drives, drag & drop (prefill only, never auto-scan)",
+        "Background scan: progress status, cancel, partial top-level results, completion/failure notices",
+        "Previous result from cache on reopen; Rescan button for current sizes",
+        "Folder tree (left) + files/folders (right), sorted by size with % of total and bars; sort by size/name/file count, filter",
+        "Largest files tab: biggest files from the scan, min-size choice",
+        "Open, open containing folder, copy path, scan subfolder (right-click, double-click)",
+        "Move to Trash with preview + confirmation, never permanent; scan root/home refused",
+        "Memory caps in Settings (depth/children/largest) + node budget; exact totals, truncated/unreadable reported",
+        "10 themes, Cafe Caramel default, English default / Korean saved",
+        "Settings ~/.local/share/omatreesize/settings.json"
+      ],
+      "github": "",
+      "id": "omatreesize",
+      "kind": "desktop",
+      "last_run_method": "",
+      "latest": "v3",
+      "links": [],
+      "memo": "Explorer 분리 1번 TreeSize. 원본 백그라운드 스캔·부분결과·캐시·취소와 트리/목록+% 막대 유지, 큰 파일·정렬·열기·휴지통 미리보기 추가. 코어 테스트 14개 통과(cargo test, 깊은 폴더 합계·취소·큰파일/자식/깊이/노드 상한·부분결과·정렬·휴지통 가드), node --check·JSON·bash -n·헤드리스 캡처 확인. Tauri 전체 빌드는 이 환경에 gdk-3.0 시스템 라이브러리가 없어 cargo check가 막힘, PC 실행·실제 스캔/휴지통은 미확인.",
+      "name": "OMA-TreeSize",
+      "site": "",
+      "versions": [
+        {
+          "blocked": false,
+          "date": "2026-12-23",
+          "memo": "",
+          "note": "First version: folder size tree split from BuffloExplorer v29 TreeSize. Manual background scan with progress/cancel/partials/cache, largest files, open, trash with preview.",
+          "status": "최신",
+          "version": "v1"
+        },
+        {
+          "version": "v2",
+          "date": "2026-12-24",
+          "note": "Display name unified to OMA-TreeSize (OMA- distribution naming). No functional change."
+        },
+        {
+          "version": "v3",
+          "date": "2026-12-24",
+          "note": "Fix beta build failure E0597 in scan_status: MutexGuard temporaries in the returned struct literal borrowed job past its drop; error/partial/result are now cloned into locals first. Also build/install scripts now look for OMA-TreeSize_*.AppImage (productName), and src-tauri Cargo.lock core version synced. src-tauri cargo check + core tests (14) pass here; PC beta build not yet confirmed."
+        }
+      ],
+      "zip_prefix": "omatreesize"
+    }
+  ]
+}

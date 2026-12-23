@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="caramel">
+<head>
+<meta charset="utf-8">
+<title>OMA-TreeSize</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav class="menubar" id="menubar">
+    <div class="menu">
+      <button class="menu-btn" data-menu="file" data-i18n="menuFile">File</button>
+      <div class="menu-list hidden" id="menu-file">
+        <button id="mBrowse" data-i18n="browse">Choose folder…</button>
+        <button id="mScan" data-i18n="scan">Scan</button>
+        <button id="mQuit" data-i18n="quit">Quit</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="edit" data-i18n="menuEdit">Edit</button>
+      <div class="menu-list hidden" id="menu-edit">
+        <button id="mCopyPath" data-i18n="copyPath">Copy selected path</button>
+        <button id="mCopySummary" data-i18n="copySummary">Copy summary</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="tools" data-i18n="menuTools">Tools</button>
+      <div class="menu-list hidden" id="menu-tools">
+        <button id="mLargest" data-i18n="largestTab">Largest files</button>
+        <button id="mSettings" data-i18n="settings">Settings</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="help" data-i18n="menuHelp">Help</button>
+      <div class="menu-list hidden" id="menu-help">
+        <button id="mAbout" data-i18n="about">About</button>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <span id="manualBadge" class="badge" data-i18n="manualOnly">Manual scan only — nothing runs on its own</span>
+  </nav>
+  <div id="resultBar" class="result hidden"><span id="resultText"></span>
+    <button id="resultClose" aria-label="Close">✕</button></div>
+</header>
+
+<main>
+  <section id="scanPane">
+    <div class="row wrap">
+      <label class="path-label"><span data-i18n="folder">Folder</span>
+        <input id="pathInput" type="text" autocomplete="off" spellcheck="false"></label>
+      <button id="browseBtn" data-i18n="browseBtn">Browse…</button>
+      <button id="scanBtn" class="primary big" data-i18n="scan">Scan</button>
+      <button id="cancelBtn" class="hidden" data-i18n="cancelScan">Cancel scan</button>
+      <label class="row"><span data-i18n="sort">Sort</span>
+        <select id="sortSel">
+          <option value="size-desc" data-i18n="sortSizeDesc">Size, biggest first</option>
+          <option value="size-asc" data-i18n="sortSizeAsc">Size, smallest first</option>
+          <option value="name-asc" data-i18n="sortNameAsc">Name A–Z</option>
+          <option value="name-desc" data-i18n="sortNameDesc">Name Z–A</option>
+          <option value="files-desc" data-i18n="sortFiles">File count</option>
+        </select></label>
+      <input id="filterInput" type="search" autocomplete="off">
+    </div>
+    <div class="row wrap" id="placeRow"></div>
+    <p class="hint" data-i18n="scanHint">Pick a folder and press Scan. Nothing is scanned automatically; the previous result for a folder is shown from cache until you press Scan again. You can also drop a folder onto this window.</p>
+    <div id="progPanel" class="prog-panel hidden" role="status" aria-live="polite">
+      <div class="prog-title" id="progTitle"></div>
+      <div class="prog-item" id="progItem"></div>
+      <div class="prog-track"><div class="prog-fill indet" id="progFill"></div></div>
+      <div class="prog-meta"><span id="progPct"></span><span id="progCount"></span></div>
+    </div>
+    <div id="summary" class="summary"></div>
+  </section>
+
+  <section id="treePane">
+    <div class="tabs row">
+      <button id="tabTree" class="chip on" data-i18n="treeTab">Folder tree</button>
+      <button id="tabLargest" class="chip" data-i18n="largestTab">Largest files</button>
+      <span class="spacer"></span>
+      <span class="count" id="selInfo"></span>
+      <button id="openBtn" data-i18n="open">Open</button>
+      <button id="openParentBtn" data-i18n="openParent">Open containing folder</button>
+      <button id="trashBtn" class="danger-btn" data-i18n="trash">Move to Trash…</button>
+    </div>
+
+    <div id="treeView" class="ts-split">
+      <div class="ts-tree-col">
+        <div class="ts-col-head" data-i18n="treeHead">Folders · % of total</div>
+        <div class="ts-tree" id="treeBox"></div>
+      </div>
+      <div class="ts-file-col">
+        <div class="ts-col-head" id="filesHead"></div>
+        <div class="ts-files" id="filesBox"></div>
+      </div>
+    </div>
+
+    <div id="largestView" class="hidden">
+      <div class="row wrap">
+        <label class="row"><span data-i18n="largeMin">At least</span>
+          <select id="largeMinSel">
+            <option value="0">0 B</option>
+            <option value="1048576">1 MB</option>
+            <option value="10485760">10 MB</option>
+            <option value="104857600">100 MB</option>
+            <option value="1073741824">1 GB</option>
+          </select></label>
+        <span class="count" id="largestCount"></span>
+      </div>
+      <div class="ts-files tall" id="largestBox"></div>
+      <p class="hint" data-i18n="largestHint">The biggest files found during the scan (capped list, biggest first). Double-click opens; right-click for Open / containing folder / Trash.</p>
+    </div>
+  </section>
+</main>
+
+<div id="trashPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="trashTitle">Move to Trash?</h2>
+    <p class="hint" data-i18n="trashHint">Preview first: this is what will move to the Trash. It is not a permanent delete — you can restore it from the Trash. Nothing else is touched.</p>
+    <div class="detail-card">
+      <div class="detail-name" id="trashName"></div>
+      <div class="kv"><b data-i18n="thPath">Path</b><span id="trashPath"></span></div>
+      <div class="kv"><b data-i18n="thSize">Size</b><span id="trashSize"></span></div>
+      <div class="kv"><b data-i18n="thKind">Kind</b><span id="trashKind"></span></div>
+    </div>
+    <div class="modal-actions">
+      <button id="trashCancel" data-i18n="cancel">Cancel</button>
+      <button id="trashConfirm" class="danger-btn" data-i18n="trashConfirm">Move to Trash</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="settings">Settings</h2>
+    <label class="row"><span data-i18n="theme">Theme</span>
+      <select id="setTheme"></select></label>
+    <label class="row"><span data-i18n="language">Language</span>
+      <select id="setLang"><option value="en">English</option><option value="ko">한국어</option></select></label>
+    <label class="row"><span data-i18n="maxDepth">Tree depth</span>
+      <input id="setDepth" type="number" min="1" max="12" step="1"></label>
+    <label class="row"><span data-i18n="childrenCap">Children per folder (max)</span>
+      <input id="setChildren" type="number" min="10" max="1000" step="10"></label>
+    <label class="row"><span data-i18n="largeCap">Largest files kept (max)</span>
+      <input id="setLarge" type="number" min="10" max="1000" step="10"></label>
+    <p class="hint" data-i18n="capsHint">These caps bound memory on huge disks. Sizes stay exact even where the displayed tree is cut; the summary says when that happened. Changes apply to the next scan.</p>
+    <p class="hint" id="dataPath"></p>
+    <div class="modal-actions">
+      <button id="settingsClose" class="primary" data-i18n="saveClose">Save &amp; Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="aboutPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="about">About</h2>
+    <p class="about-text" data-i18n="aboutText">Folder size tree for Linux, split out of BuffloExplorer's TreeSize. Pick a folder, press Scan, and see folders and files sorted by size with % of the total and bars, plus the largest files found. Scans run in the background with progress and cancel; finished folders appear as they complete, and the previous result is shown from cache until you rescan. Nothing scans automatically. Delete means Move to Trash after a preview and confirmation — never permanent. Symlinks are not followed.</p>
+    <div class="modal-actions">
+      <button id="aboutClose" class="primary" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="ctxMenu" class="ctx-menu hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<footer><span id="status"></span><span class="spacer"></span><span>omatreesize-v3 · v0.3.0</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
